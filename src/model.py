@@ -104,17 +104,21 @@ def evaluate_pipeline(
     y_proba = pipeline.predict_proba(X_test)[:, 1]
 
     acc = float(accuracy_score(y_test, y_pred))
-    auc = float(roc_auc_score(y_test, y_proba))
+    auc = float(roc_auc_score(y_test, y_proba)) if len(np.unique(y_test)) > 1 else None
     report_dict = classification_report(
         y_test,
         y_pred,
+        labels=[0, 1],
         target_names=["Non-Diabetic", "Diabetic"],
         output_dict=True,
+        zero_division=0,
     )
     report_text = classification_report(
         y_test,
         y_pred,
+        labels=[0, 1],
         target_names=["Non-Diabetic", "Diabetic"],
+        zero_division=0,
     )
 
     return {
@@ -183,4 +187,6 @@ def get_pipeline_components(pipeline: Pipeline):
     -------
     Tuple[SimpleImputer, RandomForestClassifier]
     """
+    if "imputer" not in pipeline.named_steps or "classifier" not in pipeline.named_steps:
+        raise KeyError("Pipeline must contain both 'imputer' and 'classifier' steps")
     return pipeline.named_steps["imputer"], pipeline.named_steps["classifier"]

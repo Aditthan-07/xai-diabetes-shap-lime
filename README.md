@@ -1,5 +1,8 @@
 # Explainable AI (XAI) Diabetes Decision Support
 
+[![CI Test Suite](https://github.com/Aditthan-07/xai-diabetes-shap-lime/actions/workflows/ci.yml/badge.svg)](https://github.com/Aditthan-07/xai-diabetes-shap-lime/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 A modular Explainable AI framework for diabetes risk prediction and comparative clinical attribution using SHAP and LIME.
 
 ---
@@ -47,4 +50,4 @@ pytest tests/ -v
 
 ## License
 
-Distributed under the [MIT License](https://opensource.org/licenses/MIT).
+Distributed under the [MIT License](LICENSE).

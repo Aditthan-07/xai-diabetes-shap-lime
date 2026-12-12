@@ -35,6 +35,8 @@ class TreeSHAPEngine:
             Feature names for interpretation.
         """
         if isinstance(model_or_pipeline, Pipeline):
+            if "classifier" not in model_or_pipeline.named_steps:
+                raise KeyError("Pipeline must contain a 'classifier' step")
             self.imputer = model_or_pipeline.named_steps.get("imputer", None)
             self.model = model_or_pipeline.named_steps["classifier"]
         else:
@@ -57,9 +59,10 @@ class TreeSHAPEngine:
         """
         Impute missing values if an imputer step was registered.
         """
+        arr = np.atleast_2d(np.asarray(X, dtype=float))
         if self.imputer is not None:
-            return self.imputer.transform(X)
-        return X
+            return self.imputer.transform(arr)
+        return arr
 
     def compute_shap_values(self, X: np.ndarray) -> np.ndarray:
         """
@@ -131,7 +134,7 @@ class TreeSHAPEngine:
         if show:
             plt.show()
         else:
-            plt.close()
+            plt.close(fig)
 
         return fig
 
@@ -187,7 +190,7 @@ class TreeSHAPEngine:
         if show:
             plt.show()
         else:
-            plt.close()
+            plt.close(fig)
 
         return fig, importance_df
 
@@ -258,7 +261,7 @@ class TreeSHAPEngine:
         if show:
             plt.show()
         else:
-            plt.close()
+            plt.close(fig)
 
         return fig
 
@@ -333,6 +336,6 @@ class TreeSHAPEngine:
         if show:
             plt.show()
         else:
-            plt.close()
+            plt.close(fig)
 
         return fig

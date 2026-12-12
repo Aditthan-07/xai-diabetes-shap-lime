@@ -94,7 +94,7 @@ def clean_missing_values(
     pd.DataFrame
         DataFrame with zero values replaced by np.nan.
     """
-    cols_to_clean = zero_replace_cols or PHYSIOLOGICAL_ZERO_COLS
+    cols_to_clean = PHYSIOLOGICAL_ZERO_COLS if zero_replace_cols is None else zero_replace_cols
     df_clean = df.copy()
     for col in cols_to_clean:
         if col in df_clean.columns:
@@ -130,10 +130,16 @@ def get_train_test_split(
     -------
     Tuple[X_train, X_test, y_train, y_test]
     """
+    if not 0.0 < test_size < 1.0:
+        raise ValueError(f"test_size must be between 0 and 1, got {test_size}")
+
     if df is None:
         raw_df = load_raw_data()
         cleaned_df = clean_missing_values(raw_df)
     else:
+        missing_cols = [c for c in ALL_COLUMNS if c not in df.columns]
+        if missing_cols:
+            raise ValueError(f"Input dataframe is missing required columns: {missing_cols}")
         cleaned_df = clean_missing_values(df)
 
     X = cleaned_df[FEATURE_NAMES]
