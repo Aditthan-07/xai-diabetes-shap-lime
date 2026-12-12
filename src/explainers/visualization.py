@@ -38,10 +38,16 @@ def find_most_uncertain_patient(
         Dictionary (if top_k=1) or list of dictionaries containing:
         'index', 'prob_diabetes', 'uncertainty', 'true_label', 'features'.
     """
+    if top_k <= 0:
+        raise ValueError(f"top_k must be positive, got {top_k}")
+    X_arr = np.asarray(X_test)
+    if len(X_arr) == 0:
+        raise ValueError("X_test must not be empty")
+
     if hasattr(model_or_predict_fn, "predict_proba"):
-        probs = model_or_predict_fn.predict_proba(X_test)[:, 1]
+        probs = model_or_predict_fn.predict_proba(X_arr)[:, 1]
     elif callable(model_or_predict_fn):
-        probs = model_or_predict_fn(X_test)[:, 1]
+        probs = model_or_predict_fn(X_arr)[:, 1]
     else:
         raise ValueError("Provided object must have .predict_proba or be callable.")
 
@@ -147,6 +153,6 @@ def plot_shap_vs_lime(
     if show:
         plt.show()
     else:
-        plt.close()
+        plt.close(fig)
 
     return fig, shap_df

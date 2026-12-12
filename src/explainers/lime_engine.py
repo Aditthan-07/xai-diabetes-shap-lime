@@ -78,6 +78,11 @@ class LIMETabularEngine:
             Reproducibility seed.
         """
         patch_lime_discretizer()
+        train_arr = np.asarray(training_data, dtype=float)
+        if train_arr.ndim != 2 or len(train_arr) == 0:
+            raise ValueError("training_data must be a non-empty 2D array")
+        if np.isnan(train_arr).any():
+            raise ValueError("training_data for LIMETabularEngine must be imputed (contains NaN)")
         self.feature_names = feature_names or [
             "Pregnancies",
             "Glucose",
@@ -193,6 +198,6 @@ class LIMETabularEngine:
         if show:
             plt.show()
         else:
-            plt.close()
+            plt.close(fig)
 
         return fig
