@@ -254,7 +254,7 @@ with tab_compare:
         st.markdown(f"**Top SHAP Biomarker:** `{explanation_report['top_shap_feature']}`")
         top_shap_attr = explanation_report["shap_attributions"][0]
         st.write(
-            f"Contributes **{top_shap_attr['shap_value']:+.3f}** to log-odds "
+            f"Contributes **{top_shap_attr['shap_value']:+.3f}** to probability "
             f"({top_shap_attr['impact']})."
         )
 
@@ -276,7 +276,7 @@ with tab_shap:
     pred_label = explanation_report["predicted_label"]
     fig_waterfall = shap_engine.plot_waterfall(
         patient_idx=0,
-        shap_values=np.array([[a["shap_value"] for a in explanation_report["shap_attributions"]]]),
+        shap_values=np.array([explanation_report["_raw_shap_values"]]),
         X=patient_vector.reshape(1, -1),
         pred_prob=prob_diabetic,
         pred_label=pred_label,
