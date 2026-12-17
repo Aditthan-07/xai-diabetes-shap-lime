@@ -75,6 +75,19 @@ def load_raw_data(
     return df
 
 
+def summarize_dataset(df: pd.DataFrame) -> dict:
+    """Return missing-value counts, outcome balance, and row total for diagnostics."""
+    missing = {col: int(df[col].isna().sum()) for col in FEATURE_NAMES if col in df.columns}
+    positives = int(df["Outcome"].sum()) if "Outcome" in df.columns else 0
+    total = int(len(df))
+    return {
+        "rows": total,
+        "positive_cases": positives,
+        "positive_rate": round(positives / total, 4) if total else 0.0,
+        "missing_counts": missing,
+    }
+
+
 def clean_missing_values(
     df: pd.DataFrame,
     zero_replace_cols: Optional[List[str]] = None,
