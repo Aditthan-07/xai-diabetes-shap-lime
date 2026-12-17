@@ -8,6 +8,7 @@ import joblib
 import numpy as np
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
+from sklearn.model_selection import StratifiedKFold, cross_validate
 from sklearn.metrics import (
     accuracy_score,
     classification_report,
@@ -199,3 +200,30 @@ def get_pipeline_components(pipeline: Pipeline):
     if "imputer" not in pipeline.named_steps or "classifier" not in pipeline.named_steps:
         raise KeyError("Pipeline must contain both 'imputer' and 'classifier' steps")
     return pipeline.named_steps["imputer"], pipeline.named_steps["classifier"]
+
+
+def cross_validate_pipeline(
+    pipeline: Pipeline,
+    X: np.ndarray,
+    y: np.ndarray,
+    cv: int = 5,
+    random_state: int = 42,
+) -> Dict[str, Any]:
+    """Run stratified k-fold cross-validation on an unfitted/cloned pipeline."""
+    if cv < 2:
+        raise ValueError("cv must be at least 2 folds for cross-validation.")
+    splitter = StratifiedKFold(n_splits=cv, shuffle=True, random_state=random_state)
+    scores = cross_validate(
+        pipeline,
+        X,
+        y,
+        cv=splitter,
+        scoring=("accuracy", "f1", "roc_auc"),
+    )
+    return {
+        "folds": int(cv),
+        "accuracy_mean": float(np.mean(scores["test_accuracy"])),
+        "accuracy_std": float(np.std(scores["test_accuracy"])),
+        "f1_mean": float(np.mean(scores["test_f1"])),
+        "roc_auc_mean": float(np.mean(scores["test_roc_auc"])),
+    }
