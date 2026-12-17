@@ -9,7 +9,7 @@ A modular Explainable AI framework for diabetes risk prediction and comparative 
 
 ## Key Highlights
 
-- **Leak-Free ML Pipeline:** Missing-value imputation (`SimpleImputer`) and classification (`RandomForestClassifier`) encapsulated strictly within a scikit-learn `Pipeline` fitted solely on training splits, evaluated across accuracy, precision, recall, F1, and ROC-AUC.
+- **Leak-Free ML Pipeline:** Missing-value imputation (`SimpleImputer`) and classification (`RandomForestClassifier`) encapsulated strictly within a scikit-learn `Pipeline` fitted solely on training splits, evaluated via single-split metrics (`evaluate_pipeline`), stratified k-fold (`cross_validate_pipeline`), and risk-tiered inference (`predict_with_confidence`).
 - **Dual-Engine XAI & Risk Tiers:** Combines game-theoretic global and local Shapley attributions (SHAP) with sparse rule-based local surrogate models (LIME), stratified risk tiers (`LOW`/`MODERATE`/`HIGH`), and JSON-safe diagnostic exports.
 - **Cohort Diagnostics:** Includes `summarize_dataset` checks tracking physiological missing-value counts and class balance.
 - **Interactive Clinical Dashboard:** Real-time risk scoring, probability gauge, side-by-side attribution comparison, and 1-click borderline patient exploration via Streamlit.
