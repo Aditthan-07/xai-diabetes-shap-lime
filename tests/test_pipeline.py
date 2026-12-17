@@ -17,8 +17,10 @@ from src.data import (
 )
 from src.model import (
     build_pipeline,
+    cross_validate_pipeline,
     evaluate_pipeline,
     load_pipeline,
+    predict_with_confidence,
     save_pipeline,
     train_pipeline,
 )
@@ -246,3 +248,35 @@ def test_patient_explainer_unified_report(trained_components):
 
     with pytest.raises(ValueError, match="Expected 8 patient features"):
         explainer.validate_patient_features(np.array([1.0, 2.0]))
+
+
+def test_cross_validate_and_predict_with_confidence(trained_components):
+    """Verify stratified cross-validation summary and risk-tiered confidence predictions."""
+    X_train = trained_components["X_train"]
+    y_train = trained_components["y_train"]
+    X_test = trained_components["X_test"]
+    fitted = trained_components["pipeline"]
+
+    cv_metrics = cross_validate_pipeline(
+        build_pipeline(n_estimators=15, random_state=42),
+        X_train,
+        y_train,
+        cv=3,
+        random_state=42,
+    )
+    assert cv_metrics["folds"] == 3
+    assert 0.5 <= cv_metrics["accuracy_mean"] <= 1.0
+    assert 0.5 <= cv_metrics["roc_auc_mean"] <= 1.0
+
+    with pytest.raises(ValueError, match="at least 2"):
+        cross_validate_pipeline(build_pipeline(), X_train, y_train, cv=1)
+
+    batch = predict_with_confidence(fitted, X_test[:5])
+    assert len(batch) == 5
+    for item in batch:
+        assert item["predicted_class"] in (0, 1)
+        assert 0.0 <= item["prob_diabetic"] <= 1.0
+        assert item["risk_tier"] in {"LOW", "MODERATE", "HIGH"}
+
+    with pytest.raises(ValueError, match="Thresholds must satisfy"):
+        predict_with_confidence(fitted, X_test[:2], low_threshold=0.7, high_threshold=0.6)
