@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from src.data import ALL_COLUMNS, clean_missing_values, get_train_test_split, load_raw_data
+from src.data import ALL_COLUMNS, clean_missing_values, get_train_test_split, load_raw_data, summarize_dataset
 from src.model import (
     build_pipeline,
     evaluate_pipeline,
@@ -50,3 +50,16 @@ def test_load_pipeline_missing_and_component_validation(tmp_path: Path):
     incomplete_pipe = Pipeline([("classifier", RandomForestClassifier(n_estimators=5))])
     with pytest.raises(KeyError, match="imputer"):
         get_pipeline_components(incomplete_pipe)
+
+
+def test_summarize_dataset_counts_missing_and_positive_rate():
+    raw = load_raw_data()
+    raw_summary = summarize_dataset(raw)
+    assert raw_summary["rows"] == 768
+    assert 0.0 < raw_summary["positive_rate"] < 1.0
+    assert raw_summary["missing_counts"]["Glucose"] == 0
+
+    cleaned = clean_missing_values(raw)
+    clean_summary = summarize_dataset(cleaned)
+    assert clean_summary["missing_counts"]["Glucose"] > 0
+    assert summarize_dataset(raw.iloc[0:0])["positive_rate"] == 0.0
