@@ -227,3 +227,28 @@ def cross_validate_pipeline(
         "f1_mean": float(np.mean(scores["test_f1"])),
         "roc_auc_mean": float(np.mean(scores["test_roc_auc"])),
     }
+
+
+def predict_with_confidence(
+    pipeline: Pipeline,
+    X: np.ndarray,
+    low_threshold: float = 0.35,
+    high_threshold: float = 0.65,
+) -> list:
+    """Predict classes, diabetic probabilities, and clinical risk tiers cleanly."""
+    if not 0.0 < low_threshold < high_threshold < 1.0:
+        raise ValueError("Thresholds must satisfy 0 < low_threshold < high_threshold < 1.")
+    probas = pipeline.predict_proba(X)[:, 1]
+    preds = pipeline.predict(X)
+    outputs = []
+    for pred, prob in zip(preds, probas):
+        p = float(prob)
+        tier = "LOW" if p < low_threshold else ("HIGH" if p >= high_threshold else "MODERATE")
+        outputs.append(
+            {
+                "predicted_class": int(pred),
+                "prob_diabetic": round(p, 4),
+                "risk_tier": tier,
+            }
+        )
+    return outputs
