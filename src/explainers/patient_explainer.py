@@ -74,6 +74,15 @@ class PatientExplainer:
             return self.pipeline_or_model.predict_proba
         raise ValueError("Model must expose a .predict_proba method.")
 
+    def validate_patient_features(self, patient_features: np.ndarray) -> np.ndarray:
+        """Validate 1D clinical feature vector length and return shape (1, n_features)."""
+        arr = np.asarray(patient_features, dtype=float).flatten()
+        if arr.size != len(self.feature_names):
+            raise ValueError(
+                f"Expected {len(self.feature_names)} patient features, got {arr.size}"
+            )
+        return arr.reshape(1, -1)
+
     def explain_patient(
         self,
         patient_features: np.ndarray,
@@ -98,7 +107,7 @@ class PatientExplainer:
             Standardized explanation dictionary containing prediction metrics,
             SHAP attributions, LIME attributions, and method agreement status.
         """
-        patient_row = np.asarray(patient_features).reshape(1, -1)
+        patient_row = self.validate_patient_features(patient_features)
         patient_1d = patient_row.flatten()
 
         # 1. Model Prediction
