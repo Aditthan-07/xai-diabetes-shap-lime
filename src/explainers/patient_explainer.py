@@ -152,10 +152,17 @@ class PatientExplainer:
         top_lime_cond = lime_attributions[0]["condition"] if lime_attributions else ""
         features_agree = top_shap_feat.lower() in top_lime_cond.lower()
 
+        risk_tier = (
+            "HIGH"
+            if prob_diabetic >= 0.70
+            else ("MODERATE" if prob_diabetic >= 0.35 else "LOW")
+        )
+
         return {
             "patient_features": dict(zip(self.feature_names, [float(x) for x in patient_1d])),
             "predicted_label": predicted_label,
             "predicted_class": predicted_class,
+            "risk_tier": risk_tier,
             "prob_diabetic": prob_diabetic,
             "prob_non_diabetic": prob_non_diabetic,
             "shap_attributions": shap_attributions,
@@ -191,3 +198,18 @@ class PatientExplainer:
             save_path=save_path,
             show=show,
         )
+
+    @staticmethod
+    def build_serializable_report(explanation: Dict[str, Any], top_n: int = 5) -> Dict[str, Any]:
+        """Return a JSON-safe summary dictionary stripping raw matplotlib/shap objects."""
+        return {
+            "predicted_class": explanation["predicted_class"],
+            "predicted_label": explanation["predicted_label"],
+            "risk_tier": explanation.get("risk_tier", "UNKNOWN"),
+            "prob_diabetic": round(float(explanation["prob_diabetic"]), 4),
+            "prob_non_diabetic": round(float(explanation["prob_non_diabetic"]), 4),
+            "top_shap_feature": explanation["top_shap_feature"],
+            "top_feature_agreement": bool(explanation["top_feature_agreement"]),
+            "top_shap_attributions": explanation["shap_attributions"][:top_n],
+            "top_lime_attributions": explanation["lime_attributions"][:top_n],
+        }
