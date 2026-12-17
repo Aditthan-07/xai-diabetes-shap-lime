@@ -11,6 +11,9 @@ from sklearn.impute import SimpleImputer
 from sklearn.metrics import (
     accuracy_score,
     classification_report,
+    f1_score,
+    precision_score,
+    recall_score,
     roc_auc_score,
 )
 from sklearn.pipeline import Pipeline
@@ -104,6 +107,9 @@ def evaluate_pipeline(
     y_proba = pipeline.predict_proba(X_test)[:, 1]
 
     acc = float(accuracy_score(y_test, y_pred))
+    prec = float(precision_score(y_test, y_pred, zero_division=0))
+    rec = float(recall_score(y_test, y_pred, zero_division=0))
+    f1 = float(f1_score(y_test, y_pred, zero_division=0))
     auc = float(roc_auc_score(y_test, y_proba)) if len(np.unique(y_test)) > 1 else None
     report_dict = classification_report(
         y_test,
@@ -123,6 +129,9 @@ def evaluate_pipeline(
 
     return {
         "accuracy": acc,
+        "precision": prec,
+        "recall": rec,
+        "f1": f1,
         "roc_auc": auc,
         "classification_report": report_dict,
         "classification_report_text": report_text,
