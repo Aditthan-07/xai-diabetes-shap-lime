@@ -101,9 +101,13 @@ def test_evaluate_pipeline_metrics():
 
     metrics = evaluate_pipeline(pipeline, X_test, y_test)
     assert "accuracy" in metrics
+    assert "precision" in metrics
+    assert "recall" in metrics
+    assert "f1" in metrics
     assert "roc_auc" in metrics
     assert "classification_report" in metrics
     assert 0.0 <= metrics["accuracy"] <= 1.0
+    assert 0.0 <= metrics["f1"] <= 1.0
     assert 0.0 <= metrics["roc_auc"] <= 1.0
 
 
@@ -233,4 +237,12 @@ def test_patient_explainer_unified_report(trained_components):
     assert "top_lime_condition" in report
     assert "top_feature_agreement" in report
     assert isinstance(report["top_feature_agreement"], bool)
+    assert report["risk_tier"] in {"LOW", "MODERATE", "HIGH"}
     assert len(report["shap_attributions"]) == len(FEATURE_NAMES)
+
+    safe_json = explainer.build_serializable_report(report, top_n=4)
+    assert len(safe_json["top_shap_attributions"]) == 4
+    assert "_raw_shap_values" not in safe_json
+
+    with pytest.raises(ValueError, match="Expected 8 patient features"):
+        explainer.validate_patient_features(np.array([1.0, 2.0]))
